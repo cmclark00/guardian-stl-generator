@@ -1,11 +1,11 @@
 import os
 import json
-import urllib
 
+import config
 import DataParse
 import DestinyGeometry
 
-bungieUrlPrefix = "http://www.bungie.net"
+bungieUrlPrefix = config.BUNGIE_HOST
 bungieGeometryPrefix = "/common/destiny_content/geometry/platform/mobile/geometry/"
 
 class DestinyModel(object):
@@ -21,7 +21,7 @@ class DestinyModel(object):
         for geometryFile in self.json["content"][0]["geometry"]:
             path = bungieUrlPrefix+bungieGeometryPrefix+geometryFile
             print("Geometry file: "+path)
-            response = urllib.request.urlopen(path)
+            response = config.urlopen(path)
             data = DataParse.DataParse(response.read())
             self.geometry.append(DestinyGeometry.parse(data))
         

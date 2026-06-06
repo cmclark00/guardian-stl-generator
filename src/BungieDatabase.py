@@ -2,14 +2,14 @@ import io
 import json
 import struct
 import os
-import urllib.request
 import zipfile
 import sqlite3
 
+import config
 import DestinyModel
 
-bungieUrlPrefix = "http://www.bungie.net"
-destinyManifestUrl = "http://www.bungie.net/platform/Destiny/Manifest/"
+bungieUrlPrefix = config.BUNGIE_HOST
+destinyManifestUrl = config.MANIFEST_URL
 myDbFile = "./database/gear.db"
 
 class BungieDatabase(object):
@@ -33,12 +33,12 @@ class BungieDatabase(object):
             
         # Open the Destiny manifest from bungie.net and load it as json
         print("Downloading gear database from bungie.net...")
-        response = urllib.request.urlopen(destinyManifestUrl)
+        response = config.urlopen(destinyManifestUrl)
         manifest = json.loads(response.read().decode())
-        
+
         # Read the path for the gear database file and open it
         path = bungieUrlPrefix+manifest["Response"]["mobileGearAssetDataBases"][1]["path"]
-        response = urllib.request.urlopen(path)
+        response = config.urlopen(path)
 
         # Gunzip the database file
         gearZip = zipfile.ZipFile(io.BytesIO(response.read()))
@@ -64,10 +64,12 @@ class BungieDatabase(object):
         # Get the names for all items
         cBungie.execute("SELECT id, json FROM DestinyGearAssetsDefinition")
         for row in cBungie:
-            itemId = struct.unpack('L', struct.pack('l', row[0]))[0]
+            # Force a 32-bit signed->unsigned conversion of the item hash
+            # ('l'/'L' are 8 bytes on 64-bit Linux, which broke the old code here).
+            itemId = struct.unpack('<I', struct.pack('<i', row[0]))[0]
             itemJson = row[1]
             try:
-                response = urllib.request.urlopen(destinyManifestUrl+"inventoryItem/"+str(itemId))
+                response = config.urlopen(destinyManifestUrl+"inventoryItem/"+str(itemId)+"/")
                 itemManifest = json.loads(response.read().decode())
                 itemName = itemManifest["Response"]["data"]["inventoryItem"]["itemName"].replace('"',"").rstrip()
                 print("Adding "+itemName+" from: "+destinyManifestUrl+"inventoryItem/"+str(itemId))

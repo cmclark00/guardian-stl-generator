@@ -1,0 +1,13 @@
+# Bungie API key lives here - never commit
+src/config.py
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated / downloaded artifacts
+*.stl
+*.tgxm
+src/database/
+world_sql_content*
+asset_sql_content*
